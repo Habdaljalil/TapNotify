@@ -1,0 +1,11 @@
+/*
+destination
+currentLocation
+distanceToDestination
+isMonitoring
+
+
+
+
+
+*/
