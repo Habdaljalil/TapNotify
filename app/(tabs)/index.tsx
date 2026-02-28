@@ -1,15 +1,21 @@
 // index.tsx
-import AccessibleButton from "@/components/AccessibleButton";
 import {
-    AccessibleDropdown,
-    DropdownItem,
+  AccessibleDropdown,
+  DropdownItem,
 } from "@/components/AccessibleDropdown";
-import { useState } from "react";
-import { View } from "react-native";
+import { triggerArrivalAlert } from "@/hooks/arrivalAlert";
+import { Audio } from "expo-av";
+import { useEffect, useState } from "react";
+import { Button, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
   // Mock train schedules
+  useEffect(() => {
+    Audio.setAudioModeAsync({
+      playsInSilentModeIOS: true,
+    });
+  }, []);
   const mockSchedules: DropdownItem[] = [
     {
       id: "1",
@@ -51,7 +57,7 @@ export default function Home() {
             //additionalStyles={{ width: "90%" }}
           />
 
-          {/* Button */}
+          {/* Button
           <AccessibleButton
             label="Confirm selection"
             additionalStyles={{ marginTop: 20, width: "90%" }}
@@ -59,6 +65,12 @@ export default function Home() {
               if (selected) console.log("User selected:", selected);
               else console.log("No selection yet");
             }}
+          /> */}
+          {/* <HapticsTest /> */}
+          {/* <SoundTest /> */}
+          <Button
+            title="Simulate 5-Minute Arrival"
+            onPress={() => triggerArrivalAlert("Princeton Junction")}
           />
         </View>
       </SafeAreaView>

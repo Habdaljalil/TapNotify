@@ -1,24 +1,18 @@
+export default function getDistanceMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+) {
+  const R = 6371e3;
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
 
-// implement later, must convert from KM to MI:
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
 
-/*
-import { DDPoint, Haversine } from "haversine-ts";
-
-// New York decimal degrees (DD) coordinates are:
-// latitude 40.730610 N,
-// longitude 73.935242 W
-const newYork = new DDPoint(40.73061, -73.935242);
-
-// Madrid decimal degrees (DD) coordinates are:
-// latitude 40.416775 N,
-// longitude 3.703790 W
-const madrid = new DDPoint(40.416775, -3.70379);
-
-const haversine = new Haversine();
-const distance = haversine.getDistance(newYork, madrid);
-
-console.log(`The distance from New York to Madrid is ${distance} kilometres.`);
-
-
-
-*/
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
