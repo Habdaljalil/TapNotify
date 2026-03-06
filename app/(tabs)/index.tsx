@@ -1,79 +1,99 @@
-// index.tsx
-import {
-  AccessibleDropdown,
-  DropdownItem,
-} from "@/components/AccessibleDropdown";
-import { triggerArrivalAlert } from "@/hooks/arrivalAlert";
+// Home.tsx
+import { useTheme } from "@react-navigation/native";
 import { Audio } from "expo-av";
 import { useEffect, useState } from "react";
-import { Button, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { Button, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useTripMonitor } from "@/hooks/useTripMonitor";
+import { advanceSegment, createTrip, setTripState } from "@/store/tripMachine";
+import { Route, Trip } from "@/types/types";
 
 export default function Home() {
-  // Mock train schedules
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const { colors } = useTheme();
+
   useEffect(() => {
     Audio.setAudioModeAsync({
       playsInSilentModeIOS: true,
     });
   }, []);
-  const mockSchedules: DropdownItem[] = [
-    {
-      id: "1",
-      label: "Newark Penn - 9:00 AM",
-      value: { station: "Newark Penn", time: "09:00" },
-    },
-    {
-      id: "2",
-      label: "Trenton - 9:30 AM",
-      value: { station: "Trenton", time: "09:30" },
-    },
-    {
-      id: "3",
-      label: "Princeton Junction - 10:00 AM",
-      value: { station: "Princeton Junction", time: "10:00" },
-    },
-  ];
 
-  const [selected, setSelected] = useState<DropdownItem | null>(null);
+  const mockRoute: Route = {
+    id: "1",
+    name: "Ridgewood → Princeton Junction",
+    segments: [
+      {
+        id: "ridgewood",
+        name: "Ridgewood",
+        latitude: 40.982,
+        longitude: -74.116,
+      },
+      {
+        id: "newark",
+        name: "Newark Penn",
+        latitude: 40.734,
+        longitude: -74.164,
+      },
+      {
+        id: "princeton",
+        name: "Princeton Junction",
+        latitude: 40.315,
+        longitude: -74.619,
+      },
+    ],
+  };
+
+  function handleArrival() {
+    if (!trip) return;
+    setTrip(advanceSegment(trip));
+  }
+
+  useTripMonitor(trip, handleArrival);
+
+  if (!trip) {
+    return (
+      <SafeAreaView
+        style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+      >
+        <Button
+          title="Start Route"
+          onPress={() => setTrip(createTrip(mockRoute))}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const currentStation = trip.route.segments[trip.currentIndex];
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1 }}>
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 20,
-            backgroundColor: "#fff",
-          }}
-        >
-          {/* Dropdown */}
-          <AccessibleDropdown
-            label="Select train schedule"
-            items={mockSchedules}
-            selectedId={selected?.id ?? ""}
-            onSelect={(item) => setSelected(item)}
-            //additionalStyles={{ width: "90%" }}
-          />
+    <SafeAreaView
+      style={{ flex: 1, padding: 24, backgroundColor: colors.background }}
+    >
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        <Text style={{ fontSize: 32, fontWeight: "bold", color: colors.text }}>
+          CURRENT SEGMENT
+        </Text>
 
-          {/* Button
-          <AccessibleButton
-            label="Confirm selection"
-            additionalStyles={{ marginTop: 20, width: "90%" }}
-            onPress={() => {
-              if (selected) console.log("User selected:", selected);
-              else console.log("No selection yet");
-            }}
-          /> */}
-          {/* <HapticsTest /> */}
-          {/* <SoundTest /> */}
+        <Text style={{ fontSize: 28, marginTop: 20, color: colors.text }}>
+          {currentStation.name}
+        </Text>
+
+        <Text style={{ fontSize: 20, marginTop: 10, color: colors.text }}>
+          Status: {trip.state}
+        </Text>
+
+        {trip.state === "waiting_to_board" && (
           <Button
-            title="Simulate 5-Minute Arrival"
-            onPress={() => triggerArrivalAlert("Princeton Junction")}
+            title="I'm On Board"
+            onPress={() => setTrip(setTripState(trip, "on_train"))}
           />
-        </View>
-      </SafeAreaView>
-    </SafeAreaProvider>
+        )}
+
+        {trip.state === "completed" && (
+          <Text style={{ fontSize: 28, marginTop: 20 }}>Trip Completed</Text>
+        )}
+      </View>
+    </SafeAreaView>
   );
 }
